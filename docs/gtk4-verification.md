@@ -28,7 +28,10 @@ sudo apt install python3-gi python3-dbus dbus-x11 gir1.2-gtk-4.0 \
 > ```bash
 > sudo apt install git meson ninja-build cargo pkg-config libgtk-4-dev \
 >   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
->   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev cargo-c
+>   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev
+# noble's apt cargo-c is 0.9.19 but the 1.24.12 tag needs >= 0.9.21:
+cargo install cargo-c --locked --version 0.9.21
+export PATH="$HOME/.cargo/bin:$PATH"
 > # use the release matching your GStreamer (24.04 ships 1.24.2 -> tag gstreamer-1.24.x;
 > # master/0.13+ requires GStreamer 1.26+ and will not build on 24.04)
 > git clone --depth 1 --branch gstreamer-1.24.12 \
