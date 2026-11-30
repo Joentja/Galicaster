@@ -35,9 +35,21 @@ python3 -m unittest discover -s tests -t . -v   # or: nosetests3 --all-modules -
 
 ## 3. Launch the app
 
+From the graphical desktop session:
+
 ```bash
 python3 run_galicaster.py
 ```
+
+Headless (over SSH), with a virtual display and a private D-Bus session:
+
+```bash
+sudo apt install xvfb
+dbus-run-session -- xvfb-run -a python3 run_galicaster.py
+```
+
+("Gtk couldn't be initialized" means there is no display — run it from the
+desktop session or under `xvfb-run` as above.)
 
 The default profile (`Default`, from `conf-dist.ini`) uses `videotest` +
 `audiotest` sources, so it runs on any machine.

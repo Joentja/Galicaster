@@ -39,38 +39,39 @@ EOF
 echo "== 3. short record/stop cycle with the Test profile (headless, fakesink previews) =="
 python3 - <<'EOF'
 import time, tempfile, os
+import gi
+gi.require_version('Gst', '1.0')
 from gi.repository import Gst
 Gst.init(None)
 from galicaster.core import context
-conf = context.get_conf()
+from galicaster.core.conf import Conf
+from galicaster.core.dispatcher import Dispatcher
+from galicaster.mediapackage.repository import Repository
+from galicaster.recorder.service import RecorderService
+
+conf = Conf(conf_file='conf.ini', conf_dist_file='conf-dist.ini', profile_folder='profiles')
 conf.reload()
 conf.change_current_profile('Test')
-repo = context.get_repository()
+
+logger = context.get_logger()
+dispatcher = Dispatcher()
 tmp = tempfile.mkdtemp(prefix='gc-verify-')
-repo.root = tmp
-repo.create_repo(conf.get_hostname())
-os.chdir(repo.get_rectemp_path())
-from galicaster.core.dispatcher import Dispatcher
-from galicaster.recorder.service import RecorderService
-d = context.get_dispatcher()
-rec = RecorderService(d, repo, None, conf, context.get_logger())
-profile = conf.get_current_profile()
-bins = profile.get_tracks_audio_at_end()
-for b in bins:
-    b['path'] = repo.get_rectemp_path()
-from galicaster.recorder.recorder import Recorder
-rec.recorder = Recorder(bins)
-rec.recorder.preview()
+repo = Repository(root=tmp, hostname='verify-host', logger=logger)
+rec = RecorderService(dispatcher, repo, None, conf, logger)
+
+assert rec.preview(), "preview failed (status: %s)" % rec.status
 mp = rec.create_mp()
-rec.record(mp)
+mp.manual = True
+assert rec.record(mp), "record failed (status: %s)" % rec.status
 time.sleep(5)
-rec.stop()
-mp_dir = os.path.join(tmp, mp.getIdentifier())
-assert os.path.isdir(mp_dir), "mediapackage folder missing"
+assert rec.stop(), "stop failed (status: %s)" % rec.status
+
+mp_dir = mp.getURI()
+assert mp_dir and os.path.isdir(mp_dir), "mediapackage folder missing: %s" % mp_dir
 files = sorted(os.listdir(mp_dir))
 print("recorded files:", files)
 assert any(f.endswith('.avi') for f in files), "no video track file"
-assert 'mediapackage.xml' in files or any(f.endswith('.xml') for f in files), "no manifest"
+assert any(f.endswith('.xml') for f in files), "no manifest"
 print("RECORD/STOP CYCLE OK")
 EOF
 [ $? -eq 0 ] || { echo "RECORD CYCLE FAILED"; exit 1; }
