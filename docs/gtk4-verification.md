@@ -18,13 +18,23 @@ sudo apt install python3-gi python3-dbus dbus-x11 gir1.2-gtk-4.0 \
 ```
 
 > **Note on live previews:** `gtk4paintablesink` comes from the
-> `gstreamer1.0-gtk4` package, which is **not packaged on Ubuntu 22.04**
-> (it exists on 23.10+/24.04). On 22.04 the app automatically falls back to
-> `fakesink` for previews (recording still works fully). To test the actual
-> on-screen preview, use Ubuntu 24.04 and additionally:
-> `sudo apt install gstreamer1.0-gtk4`
+> `gstreamer1.0-gtk4` package (gst-plugins-rs), which is **not packaged on
+> Ubuntu 22.04 or 24.04** — it only exists in the archive from Ubuntu 25.10
+> (questing) / 26.04 LTS onward. On 22.04/24.04 the app automatically falls
+> back to `fakesink` for previews (recording still works fully). To test the
+> actual on-screen preview either use Ubuntu 25.10+, or build the plugin
+> from source on 24.04:
+>
+> ```bash
+> sudo apt install git meson ninja-build cargo pkg-config libgtk-4-dev \
+>   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+>   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev
+> git clone --depth 1 https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git
+> cd gst-plugins-rs && meson setup build --prefix=/usr -Dgtk4=enabled \
+>   -Dpackage-name=gst-plugins-rs-gtk4 && ninja -C build && sudo ninja -C build install && sudo ldconfig
+> ```
 
-Check: `gst-inspect-1.0 gtk4paintablesink` (only on 24.04+).
+Check: `gst-inspect-1.0 gtk4paintablesink`.
 
 ## 2. Run the unit tests with real GObject/GTK/GStreamer
 
@@ -58,7 +68,7 @@ The default profile (`Default`, from `conf-dist.ini`) uses `videotest` +
 
 - [ ] App starts fullscreen on GTK4 (`Gtk 4.0` loaded, no GTK3 errors in `logs/galicaster.log`)
 - [ ] **Profile picker** (Profile button): switch between `Default`, `Test`, `Classroom`; tracks reload (previews re-created)
-- [ ] **Monitoring**: two preview areas (on 24.04 with `gstreamer1.0-gtk4` you see moving test patterns; on 22.04 they stay black — expected fallback)
+- [ ] **Monitoring**: two preview areas (with `gtk4paintablesink` installed — 25.10+ or built from source — you see moving test patterns; otherwise they stay black, the expected `fakesink` fallback)
 - [ ] **Audio meters**: the two audio sources show live L/R VU bars (audiotest tone/noise)
 - [ ] **Input volume**: the sliders change the meter level live
 - [ ] **Record**: REC starts recording (status pilot turns red), STOP finalizes; a new mediapackage appears under the repository folder with `mediapackage.xml` + track files
