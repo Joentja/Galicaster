@@ -269,7 +269,7 @@ class RecorderClassUI(Gtk.Box):
 
             vol_label = Gtk.Label(label=_("Input volume"), xalign=0)
             box.append(vol_label)
-            scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 2.0, 0.05)
+            scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05)
             current = self.recorder.get_input_volume(name)
             scale.set_value(current if current is not None else 1.0)
             scale.connect('value-changed', self.on_volume_changed, name)

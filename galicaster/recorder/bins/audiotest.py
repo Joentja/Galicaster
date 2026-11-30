@@ -175,7 +175,9 @@ class GCaudiotest(Gst.Bin, base.Base):
 
     def set_input_volume(self, value):
         element = self.get_by_name("gc-audiotest-src")
-        element.set_property("volume", float(value))
+        pspec = element.find_property("volume")
+        value = min(max(float(value), pspec.minimum), pspec.maximum)
+        element.set_property("volume", value)
 
     def get_input_volume(self):
         element = self.get_by_name("gc-audiotest-src")
