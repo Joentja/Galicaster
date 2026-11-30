@@ -16,7 +16,10 @@ import json
 import socket
 #IDEA use cStringIO to improve performance
 import io
-import pycurl
+try:
+    import pycurl
+except ImportError:
+    pycurl = None
 from collections import OrderedDict
 import urllib.parse
 import urllib.request, urllib.parse, urllib.error
@@ -111,6 +114,9 @@ class OCHTTPClient(object):
         url[2] = urllib.parse.urljoin(url[2], endpoint.format(**path_params))
         url[4] = urllib.parse.urlencode(query_params)
 
+        if pycurl is None:
+            raise RuntimeError("pycurl is required for Opencast communication "
+                               "(install it with: sudo apt install python3-pycurl)")
         c = b = None
         try:
             c = pycurl.Curl()
