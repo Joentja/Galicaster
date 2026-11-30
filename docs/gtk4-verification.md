@@ -29,10 +29,15 @@ sudo apt install python3-gi python3-dbus dbus-x11 gir1.2-gtk-4.0 \
 > sudo apt install git meson ninja-build cargo pkg-config libgtk-4-dev \
 >   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
 >   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev
-> git clone --depth 1 https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git
+> # use the release matching your GStreamer (24.04 ships 1.24.2 -> tag gstreamer-1.24.x;
+> # master/0.13+ requires GStreamer 1.26+ and will not build on 24.04)
+> git clone --depth 1 --branch gstreamer-1.24.12 \
+>   https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git
 > cd gst-plugins-rs && meson setup build --prefix=/usr -Dgtk4=enabled \
->   -Dpackage-name=gst-plugins-rs-gtk4 && ninja -C build && sudo ninja -C build install && sudo ldconfig
+>   && ninja -C build && sudo ninja -C build install && sudo ldconfig
 > ```
+> (Ubuntu 24.04's cargo 1.75 is enough for the 1.24 branch; if a crate demands
+> newer rust, install rustup and use `~/.cargo/bin`.)
 
 Check: `gst-inspect-1.0 gtk4paintablesink`.
 
