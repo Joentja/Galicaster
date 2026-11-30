@@ -155,7 +155,7 @@ class PopUp(object):
         bbox.set_halign(Gtk.Align.END)
         for item in buttons:
             label, response = item[0], item[1]
-            button = Gtk.Button(label=_(label) if not label.startswith('_') else _(label))
+            button = Gtk.Button(label=_(label.lstrip('_')), use_underline=label.startswith('_'))
             button.connect('clicked', self.on_dialog_response, response)
             bbox.append(button)
         outer.append(bbox)
@@ -177,7 +177,10 @@ class PopUp(object):
         self.dialog_destroy()
 
     def dialog_destroy(self, *args):
-        if self.dialog:
-            self.dialog.close()
-            self.dialog = None
-        return True
+        # NB: as a 'close-request' handler this must NOT return True,
+        # otherwise the window can never be closed (X button or close())
+        dialog = self.dialog
+        self.dialog = None
+        if dialog is not None:
+            dialog.close()
+        return False

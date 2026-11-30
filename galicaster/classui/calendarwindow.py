@@ -89,7 +89,7 @@ class CalendarWindow:
     def do_select_none(self, *args):
         self.date = None
         self.dialog.close()
-        return True
+        return False
 
     def do_select_day(self, button=None):
         date = self.calendar.get_date()
