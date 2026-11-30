@@ -28,7 +28,7 @@ sudo apt install python3-gi python3-dbus dbus-x11 gir1.2-gtk-4.0 \
 > ```bash
 > sudo apt install git meson ninja-build cargo pkg-config libgtk-4-dev \
 >   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
->   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev
+>   libgstreamer-plugins-bad1.0-dev libgudev-1.0-dev libssl-dev
 # noble's apt cargo-c is 0.9.19 but the 1.24.12 tag needs >= 0.9.21:
 cargo install cargo-c --locked --version 0.9.21
 export PATH="$HOME/.cargo/bin:$PATH"
