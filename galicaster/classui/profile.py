@@ -113,8 +113,11 @@ class ProfileDialog(Gtk.Window):
         if 0 <= index < len(profiles):
             name = profiles[index][0]
             logger.info("Loading profile {}".format(name))
-            self.conf.change_current_profile(name)
-            self.dispatcher.emit("action-reload-profile")
+            try:
+                self.conf.change_current_profile(name)
+                self.dispatcher.emit("action-reload-profile")
+            except Exception as exc:
+                logger.error("Error loading profile {}: {}".format(name, exc))
             self.close()
 
     def close(self, *args):

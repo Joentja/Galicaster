@@ -177,7 +177,10 @@ class PopUp(object):
         self.dialog_destroy()
 
     def dialog_destroy(self, *args):
-        if self.dialog:
-            self.dialog.close()
-            self.dialog = None
-        return True
+        # NB: as a 'close-request' handler this must NOT return True,
+        # otherwise the window can never be closed (X button or close())
+        dialog = self.dialog
+        self.dialog = None
+        if dialog is not None:
+            dialog.close()
+        return False
