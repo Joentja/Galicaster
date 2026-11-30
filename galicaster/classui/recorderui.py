@@ -108,6 +108,7 @@ class RecorderClassUI(Gtk.Box):
         self.__build_side_panel()
 
         self.dispatcher.connect_ui("init", self.check_status_area)
+        self.dispatcher.connect_ui("init", self.start_preview)
         self.dispatcher.connect_ui("init", self.check_net, None)
         self.dispatcher.connect_ui("opencast-status", self.check_net)
         self.dispatcher.connect_ui("recorder-vumeter", self.set_vumeter)
@@ -507,6 +508,10 @@ class RecorderClassUI(Gtk.Box):
                 title.set_text(_("No upcoming events"))
 
         return True
+
+    def start_preview(self, origin=None):
+        """Build the recorder pipeline and start the preview on startup"""
+        self.recorder.preview()
 
     def check_status_area(self, origin, signal=None, other=None):
         self.recording_title.set_text(_("Idle"))

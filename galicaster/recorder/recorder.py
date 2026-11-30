@@ -411,28 +411,30 @@ class Recorder(object):
     def set_pictures(self, pictures):
         self.players = pictures
 
+        if self.pipeline is None:
+            return
+
         # Link Gtk.Picture widgets with the gtk4paintablesink elements
         for name, picture in list(self.players.items()):
             sink = self.pipeline.get_by_name(name)
             if sink is None:
                 logger.warning("No video sink named {} in the pipeline".format(name))
                 continue
-            try:
-                paintable = sink.get_property('paintable')
-                if paintable is not None:
-                    picture.set_paintable(paintable)
-                else:
-                    logger.warning("Sink {} has no paintable yet, waiting for it".format(name))
+            if sink.find_property('paintable') is None:
+                # e.g. fakesink fallback when gstreamer1.0-gtk4 is not installed
+                logger.debug("Sink {} has no paintable property, skipping preview binding".format(name))
+                continue
+            paintable = sink.get_property('paintable')
+            if paintable is not None:
+                picture.set_paintable(paintable)
+            else:
+                def on_notify(sink, param):
+                    paintable = sink.get_property('paintable')
+                    if paintable is not None:
+                        picture.set_paintable(paintable)
+                        sink.disconnect_by_func(on_notify)
 
-                    def on_notify(sink, param):
-                        paintable = sink.get_property('paintable')
-                        if paintable is not None:
-                            picture.set_paintable(paintable)
-                            sink.disconnect_by_func(on_notify)
-
-                    sink.connect('notify::paintable', on_notify)
-            except Exception:
-                logger.warning("Pipeline {} doesn't have a paintable property".format(name))
+                sink.connect('notify::paintable', on_notify)
 
     def get_audio_bins(self):
         return dict((name, bin) for name, bin in list(self.bins.items()) if bin.has_audio)
