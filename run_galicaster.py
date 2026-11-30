@@ -28,14 +28,6 @@ from gi.repository import Gst     # noqa: ignore=E402
 from galicaster import __version__
 from galicaster.core import core  # noqa: ignore=E402
 from galicaster.core import context
-from galicaster.utils.dbusservice import AlreadyRunning
-
-# integrate dbus-python with the GLib main loop used by GTK4
-try:
-    from dbus.mainloop.glib import DBusGlibLoop
-    DBusGlibLoop(set_as_default=True)
-except Exception:
-    pass
 
 
 class GalicasterApp(Gtk.Application):
@@ -46,14 +38,15 @@ class GalicasterApp(Gtk.Application):
 
     def do_activate(self):
         Gst.init(None)
+        if self.gc is not None:
+            # second launch: GApplication forwards 'activate' to the primary instance
+            context.get_mainwindow().present()
+            return
         try:
             window = context.get_mainwindow()
             window.set_application(self)
             self.gc = core.Main()
-        except AlreadyRunning as exc:
-            print("Error starting Galicaster: {0}".format(exc))
-            self.quit()
-            return
+            window.present()
         except Exception as exc:
             msg = "Error starting Galicaster: {0}".format(exc)
             print(msg)
