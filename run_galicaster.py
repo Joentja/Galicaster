@@ -30,6 +30,13 @@ from galicaster.core import core  # noqa: ignore=E402
 from galicaster.core import context
 from galicaster.utils.dbusservice import AlreadyRunning
 
+# integrate dbus-python with the GLib main loop used by GTK4
+try:
+    from dbus.mainloop.glib import DBusGlibLoop
+    DBusGlibLoop(set_as_default=True)
+except Exception:
+    pass
+
 
 class GalicasterApp(Gtk.Application):
     def __init__(self):

@@ -1,51 +1,37 @@
-# -*- coding:utf-8 -*-
-# Galicaster, Multistream Recorder and Player
-#
-#       galicaster/utils/dbusservice
-#
-# Copyright (c) 2011, Teltek Video Research <galicaster@teltek.es>
-#
-# This work is licensed under the Creative Commons Attribution-
-# NonCommercial-ShareAlike 3.0 Unported License. To view a copy of
-# this license, visit http://creativecommons.org/licenses/by-nc-sa/3.0/
-# or send a letter to Creative Commons, 171 Second Street, Suite 300,
-# San Francisco, California, 94105, USA.
-
 """
-Use dbus to only limit a single instance running of your app.
-"""
+Single-instance guard over D-Bus (session bus only).
 
-import dbus, dbus.glib, dbus.service
+The old implementation preferred the system bus, which made startup fail
+with org.freedesktop.DBus.Error.UnknownMethod when the name was owned on
+the system bus without an object at the expected path (e.g. a leftover
+service after removing the packaged install). A desktop app should only
+use the session bus.
+"""
+import dbus
+import dbus.service
+
 
 class AlreadyRunning(Exception):
     pass
 
+
 class DBusService(dbus.service.Object):
+    BUS_NAME = "es.teltek.Galicaster"
+    OBJECT_PATH = "/es/teltek/Galicaster"
+
     def __init__(self, app):
+        self.app = app
+        bus = dbus.SessionBus()
+        if bus.name_has_owner(self.BUS_NAME):
+            try:
+                obj = bus.get_object(self.BUS_NAME, self.OBJECT_PATH)
+                obj.show_window(dbus_interface=self.BUS_NAME)
+            except dbus.DBusException:
+                pass
+            raise AlreadyRunning("Galicaster already running")
+        bus_name = dbus.service.BusName(self.BUS_NAME, bus=bus)
+        dbus.service.Object.__init__(self, bus_name, self.OBJECT_PATH)
 
-        try:
-            if dbus.SystemBus().request_name("es.teltek.Galicaster") != dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER:
-                method = dbus.SystemBus().get_object("es.teltek.Galicaster", "/es/teltek/Galicaster").get_dbus_method("show_window")
-                method()
-                raise AlreadyRunning("Galicaster already running")
-            else:
-                self.app = app
-                bus_name = dbus.service.BusName('es.teltek.Galicaster', bus = dbus.SystemBus())
-                dbus.service.Object.__init__(self, bus_name, '/es/teltek/Galicaster')
-        except Exception as exc:
-            if "Galicaster already running" in exc.args:
-                raise AlreadyRunning("Galicaster already running")
-
-            if dbus.SessionBus().request_name("es.teltek.Galicaster") != dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER:
-                method = dbus.SessionBus().get_object("es.teltek.Galicaster", "/es/teltek/Galicaster").get_dbus_method("show_window")
-                method()
-                raise AlreadyRunning("Galicaster already running")
-            else:
-                self.app = app
-                bus_name = dbus.service.BusName('es.teltek.Galicaster', bus = dbus.SessionBus())
-                dbus.service.Object.__init__(self, bus_name, '/es/teltek/Galicaster')
-
-    @dbus.service.method(dbus_interface='es.teltek.Galicaster')
+    @dbus.service.method(dbus_interface=BUS_NAME)
     def show_window(self):
-        # TODO Parece no cojer el foco.
         self.app.window.present()
