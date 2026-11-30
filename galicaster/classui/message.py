@@ -155,7 +155,7 @@ class PopUp(object):
         bbox.set_halign(Gtk.Align.END)
         for item in buttons:
             label, response = item[0], item[1]
-            button = Gtk.Button(label=_(label) if not label.startswith('_') else _(label))
+            button = Gtk.Button(label=_(label.lstrip('_')), use_underline=label.startswith('_'))
             button.connect('clicked', self.on_dialog_response, response)
             bbox.append(button)
         outer.append(bbox)
