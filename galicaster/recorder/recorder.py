@@ -305,7 +305,11 @@ class Recorder(object):
 
     def __bin_name_for_element(self, element):
         for name, bin in list(self.bins.items()):
-            for elem in bin.iterate_elements():
+            it = bin.iterate_elements()
+            while True:
+                result, elem = it.next()
+                if result != Gst.IteratorResult.OK:
+                    break
                 if elem == element:
                     return name
         return None
