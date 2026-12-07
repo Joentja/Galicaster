@@ -263,6 +263,9 @@ class PlayerClassUI(Gtk.Box):
             self.player.set_volume(scale.get_value())
 
     def on_seek(self, scale):
+        if self.seeking:
+            # programmatic update from the position timer, not a user drag
+            return
         if not self.player or not self.duration:
             return
         value = scale.get_value()
@@ -286,7 +289,9 @@ class PlayerClassUI(Gtk.Box):
                 _, pos = self.player.get_position()
                 timer = pos / Gst.SECOND
                 if self.duration:
+                    self.seeking = True
                     self.seek_bar.set_value(timer * 100.0 / self.duration)
+                    self.seeking = False
                 self.set_timer(timer, self.duration)
             except Exception:
                 pass
