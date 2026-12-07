@@ -308,8 +308,14 @@ class Player(object):
     def __get_duration_and_run(self):
         minsize = location = None
         for key, value in list(self.files.items()):
-            size = os.path.getsize(value)
+            try:
+                size = os.path.getsize(value)
+            except OSError:
+                logger.warning("Cannot stat track file %r, skipping", value)
+                continue
             if not minsize or size < minsize:
                 minsize = size
                 location = value
+        if location is None:
+            raise IOError("None of the track files exist: {}".format(list(self.files.values())))
         return self.__discover(location)

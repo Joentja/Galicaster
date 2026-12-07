@@ -16,6 +16,7 @@ with one Gtk.Picture per video source track, seek bar, volume, VU meter
 and play/pause/stop controls.
 """
 
+import os
 from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Gst
@@ -179,7 +180,15 @@ class PlayerClassUI(Gtk.Box):
                 flavor = t.getFlavor() or ""
                 if flavor.count('other') or flavor.count("delivery") or flavor.count("composition"):
                     continue
-                tracks[t.getIdentifier()] = t.getURI()
+                uri = t.getURI() or ""
+                if uri.startswith('file://'):
+                    uri = uri[len('file://'):]
+                if not os.path.isabs(uri):
+                    uri = os.path.join(mp.getURI() or '', uri)
+                if not os.path.isfile(uri):
+                    log.warning("Track file missing, skipping: %r", uri)
+                    continue
+                tracks[t.getIdentifier()] = uri
                 if t.getMimeType() and t.getMimeType().count("video") and flavor.count("source"):
                     index += 1
                     videos[t.getIdentifier()] = index
