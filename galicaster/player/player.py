@@ -233,10 +233,18 @@ class Player(object):
                 audioconvert.link(vumeter)
                 vumeter.set_state(Gst.State.PAUSED)
 
-                self.audio_sink = Gst.ElementFactory.make('autoaudiosink', 'audio')
-                self.pipeline.add(self.audio_sink)
-                vumeter.link(self.audio_sink)
-                assert self.audio_sink.set_state(Gst.State.PAUSED)
+                # autoaudiosink has no 'volume' property: insert an explicit
+                # volume element and use it for get/set_volume
+                vol = Gst.ElementFactory.make('volume', 'volume')
+                vol.set_property('volume', 1.0)
+                self.pipeline.add(vol)
+                vumeter.link(vol)
+                vol.set_state(Gst.State.PAUSED)
+                self.audio_sink = vol
+                real_sink = Gst.ElementFactory.make('autoaudiosink', 'audio')
+                self.pipeline.add(real_sink)
+                vol.link(real_sink)
+                assert real_sink.set_state(Gst.State.PAUSED)
 
         elif name.startswith('video/'):
             vconvert = Gst.ElementFactory.make('videoconvert', 'vconvert-' + element_name)
