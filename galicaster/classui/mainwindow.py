@@ -73,7 +73,27 @@ class GCWindow(Gtk.Window):
         self.nbox.set_show_tabs(False)
         self.nbox.set_vexpand(True)
 
+        # Always-visible header with the app title and a Quit button
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        header.add_css_class('app_header')
+        header.set_margin_top(4)
+        header.set_margin_bottom(4)
+        header.set_margin_start(10)
+        header.set_margin_end(10)
+        header_title = Gtk.Label(label=_("GaliCASTER {0}").format(__version__), xalign=0)
+        header_title.add_css_class('app_header_title')
+        header.append(header_title)
+        filler = Gtk.Box()
+        filler.set_hexpand(True)
+        header.append(filler)
+        quit_button = Gtk.Button(label=_("Quit"))
+        quit_button.add_css_class('quit_button')
+        quit_button.set_tooltip_text(_("Quit Galicaster"))
+        quit_button.connect('clicked', self.on_quit_clicked)
+        header.append(quit_button)
+
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        vbox.append(header)
         vbox.append(self.nbox)
         vbox.append(StripUI())
         self.set_child(vbox)
@@ -175,6 +195,11 @@ class GCWindow(Gtk.Window):
     def get_current_page(self):
         """Gets the current page id number"""
         return self.nbox.get_current_page()
+
+    def on_quit_clicked(self, button):
+        """Ask for confirmation and quit (same flow as the window close-request)"""
+        if self.dispatcher:
+            self.dispatcher.emit('action-quit')
 
     def __on_close_request(self, window):
         """Emits the quit signal instead of closing directly"""
