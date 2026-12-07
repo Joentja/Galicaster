@@ -93,6 +93,7 @@ class RecorderClassUI(Gtk.Box):
 
         self.meters = {}
         self.volumes = {}
+        self.saved_volumes = {}
 
         self.allow_pause = self.conf.get_permission("pause")
         self.allow_start = self.conf.get_permission("start")
@@ -271,15 +272,21 @@ class RecorderClassUI(Gtk.Box):
             vol_label = Gtk.Label(label=_("Input volume"), xalign=0)
             box.append(vol_label)
             scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05)
-            current = self.recorder.get_input_volume(name)
+            scale.set_name(name)
+            current = self.saved_volumes.get(name)
+            if current is None:
+                current = self.recorder.get_input_volume(name)
             scale.set_value(current if current is not None else 1.0)
-            scale.connect('value-changed', self.on_volume_changed, name)
+            scale.connect('value-changed', self.on_volume_changed)
             box.append(scale)
             self.volumes[name] = scale
 
             self.audio_box.append(box)
 
-    def on_volume_changed(self, scale, name):
+    def on_volume_changed(self, scale):
+        # resolve the source from the widget itself, never from shared loop state
+        name = scale.get_name()
+        self.saved_volumes[name] = scale.get_value()
         self.recorder.set_input_volume(name, scale.get_value())
 
     def set_vumeter(self, element, bin_name, data, data2, stereo):
