@@ -95,3 +95,21 @@ button {
 treeview {
 	font-size: 0.95em;
 }
+
+.app_header {
+    background-color: @theme_bg_color;
+    border-bottom: 1px solid @borders;
+}
+.app_header_title {
+    font-weight: bold;
+    font-size: 14pt;
+}
+.quit_button {
+    background-color: #a40000;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 4px 18px;
+}
+.quit_button:hover {
+    background-color: #c00000;
+}
