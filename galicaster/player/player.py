@@ -247,7 +247,9 @@ class Player(object):
             else:
                 logger.warning("gtk4paintablesink not available, using fakesink for playback of %r", element_name)
                 sink = Gst.ElementFactory.make('fakesink', 'sink-' + element_name)
-            sink.set_property('force-aspect-ratio', True)
+            if sink.find_property('force-aspect-ratio') is not None:
+                # gtk4paintablesink has no such property (xvimagesink/ximagesink do)
+                sink.set_property('force-aspect-ratio', True)
             self.pipeline.add(sink)
 
             pad.link(vconvert.get_static_pad('sink'))
