@@ -96,8 +96,8 @@ location = {presenter}
 audiolocation = {presenter_audio}
 file = CAMERA.ts
 caps = {presenter_caps}
-videoencoder = x264enc pass=5 quantizer=22 speed-preset=4
-muxer = mpegtsmux
+videoencoder = {encoder}
+muxer = {muxer}
 volume = 1.0
 amplification = 1.0
 vumeter = True
@@ -112,8 +112,8 @@ location = {presentation}
 audiolocation = {presentation_audio}
 file = SCREEN.ts
 caps = {presentation_caps}
-videoencoder = x264enc pass=5 quantizer=22 speed-preset=4
-muxer = mpegtsmux
+videoencoder = {encoder2}
+muxer = {muxer}
 volume = 1.0
 amplification = 1.0
 vumeter = True
@@ -129,6 +129,11 @@ def main():
     ap.add_argument("--presentation", help="/dev/videoX for the presentation source")
     ap.add_argument("--presenter-audio", help="ALSA device for presenter audio (default: embedded card of the video device)")
     ap.add_argument("--presentation-audio", help="ALSA device for presentation audio")
+    ap.add_argument("--presenter-caps", help="caps for the presenter track (default: detected or 1920x1080@30)")
+    ap.add_argument("--presentation-caps", help="caps for the presentation track (default: detected or 1280x720@30)")
+    ap.add_argument("--presenter-encoder", help="videoencoder string for the presenter track (default: x264enc ...)")
+    ap.add_argument("--presentation-encoder", help="videoencoder string for the presentation track")
+    ap.add_argument("--muxer", default="mpegtsmux", help="muxer (default: mpegtsmux)")
     ap.add_argument("--out", help="output .ini path (default: profiles/<name-lowercase>.ini)")
     ap.add_argument("--list", action="store_true", help="only list detected video devices and exit")
     args = ap.parse_args()
@@ -159,13 +164,16 @@ def main():
     presentation_audio = args.presentation_audio or audio_card_for_video(presentation)
 
     out = args.out or os.path.join("profiles", args.name.lower().replace(" ", "-") + ".ini")
+    enc = args.presenter_encoder or "x264enc pass=5 quantizer=22 speed-preset=4"
+    enc2 = args.presentation_encoder or enc
     content = TEMPLATE.format(
         name=args.name,
         presenter=presenter, presenter_card=cards.get(presenter, "?"), presenter_audio=presenter_audio,
-        presenter_caps=device_caps(presenter, DEFAULT_CAPS),
+        presenter_caps=args.presenter_caps or device_caps(presenter, DEFAULT_CAPS),
         presentation=presentation, presentation_card=cards.get(presentation, "?"),
         presentation_audio=presentation_audio,
-        presentation_caps=device_caps(presentation, DEFAULT_CAPS_SCREEN),
+        presentation_caps=args.presentation_caps or device_caps(presentation, DEFAULT_CAPS_SCREEN),
+        encoder=enc, encoder2=enc2, muxer=args.muxer,
     )
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
