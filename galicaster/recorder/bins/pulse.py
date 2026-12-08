@@ -204,6 +204,14 @@ class GCpulse(Gst.Bin, base.Base):
             element = self.get_by_name("gc-audio-volumemaster")
             element.set_property("mute", value)
 
+    def set_input_volume(self, value):
+        element = self.get_by_name("gc-audio-src")
+        element.set_property("volume", float(value))
+
+    def get_input_volume(self):
+        element = self.get_by_name("gc-audio-src")
+        return element.get_property("volume")
+
     def disable_input(self):
         element = self.get_by_name("gc-audio-src")
         element.set_property("volume", 0)
