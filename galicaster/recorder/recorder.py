@@ -74,6 +74,9 @@ class Recorder(object):
             for bin in bins:
                 name = bin['name']
 
+                # legacy profile alias: GTK3 profiles say device = pulseaudio
+                if bin['device'] == 'pulseaudio':
+                    bin['device'] = 'pulse'
                 mod_name = 'galicaster.recorder.bins.' + bin['device']
                 __import__(mod_name)
                 mod = sys.modules[mod_name]
