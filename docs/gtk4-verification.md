@@ -56,7 +56,16 @@ The default profile (`Default`, from `conf-dist.ini`) uses `videotest` +
 
 ## 5. With real capture hardware
 
-Use the `Classroom` profile (`profiles/classroom.ini`): two v4l2 devices
+Generate a profile for the machine from its real inputs, then use it:
+
+```bash
+python3 tools/generate_profile.py --list                 # detected /dev/video* + embedded ALSA audio
+python3 tools/generate_profile.py --name MachineB \
+    --presenter /dev/video0 --presentation /dev/video2   # writes profiles/machine-b.ini
+# select it in the app with the Profile button, or set [basic] profile = MachineB in conf.ini
+```
+
+Or hand-edit `profiles/classroom.ini`: two v4l2 devices
 (`/dev/video0`, `/dev/video2`), each with its embedded audio. Adjust
 `location`/`audiolocation` to your cards. Verify both previews show real
 video and both meters move with real audio.
