@@ -161,7 +161,7 @@ class GCrtp(Gst.Bin, base.Base):
             self.has_audio = False
 
         if self.options["caps-preview"]:
-            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" !")
+            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" ! videoconvert !")
         else:
             aux = aux.replace("caps-preview !","")
 

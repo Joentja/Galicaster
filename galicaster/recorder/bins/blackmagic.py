@@ -242,7 +242,7 @@ class GCblackmagic(Gst.Bin, base.Base):
           aux = aux.replace("deinterlace !","")
 
         if self.options["caps-preview"]:
-          aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" !")
+          aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" ! videoconvert !")
         else:
             aux = aux.replace("caps-preview !","")
 

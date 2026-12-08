@@ -123,7 +123,7 @@ class GCvideotest(Gst.Bin, base.Base):
                       .replace('gc-videotest-mux', self.options['muxer']))
 
         if self.options["caps-preview"]:
-            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" !")
+            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" ! videoconvert !")
         else:
             aux = aux.replace("caps-preview !","")
 

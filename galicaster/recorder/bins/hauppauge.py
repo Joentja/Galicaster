@@ -150,7 +150,7 @@ class GChauppauge(Gst.Bin, base.Base):
                .replace('gc-asink', gcaudiosink))
 
         if self.options["caps-preview"]:
-            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" !")
+            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" ! videoconvert !")
         else:
             aux = aux.replace("caps-preview !","")
 

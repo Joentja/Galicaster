@@ -150,7 +150,7 @@ class GCv4l2(Gst.Bin, base.Base):
             aux = aux.replace('gc-v4l2-dec !', '')
 
         if self.options["caps-preview"]:
-            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" !")
+            aux = aux.replace("caps-preview !","videoscale ! videorate ! "+self.options["caps-preview"]+" ! videoconvert !")
         else:
             aux = aux.replace("caps-preview !","")
 
